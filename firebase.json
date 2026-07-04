@@ -1,0 +1,20 @@
+{
+  "hosting": {
+    "public": "flood-pwa",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "**/context/**",
+      "**/AGENTS.md",
+      "**/CLAUDE.md"
+    ],
+    "cleanUrls": true,
+    "headers": [
+      {
+        "source": "**/*.@(js|css|png|svg|json)",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }]
+      }
+    ]
+  }
+}

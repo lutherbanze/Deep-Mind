@@ -2,3 +2,8 @@ node_modules/
 npm-debug.log*
 .DS_Store
 .env
+
+# Firebase
+.firebase/
+firebase-debug.log*
+.firebase-cache/
