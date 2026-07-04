@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "deepmindabc",
     "public": "flood-pwa",
     "ignore": [
       "firebase.json",
