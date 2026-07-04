@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIGHI — Identificação Geográfica Híbrida Inteligente</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">◉</div>
+      <div>
+        <h1>SIGHI</h1>
+        <p>Sala de Operações · Identificação Geográfica Híbrida Inteligente</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="conn" id="conn"><span class="dot"></span> a ligar…</div>
+      <button class="btn btn-demo" id="btn-demo">▶ Correr Demo</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Coluna esquerda: controlo + log -->
+    <section class="panel left">
+      <div class="card">
+        <h2>Reportar / Detetar Evento</h2>
+        <label>Código geográfico</label>
+        <input id="in-code" list="codes" placeholder="ex.: 3290 (Nampula — Namicopo)" autocomplete="off" />
+        <datalist id="codes"></datalist>
+        <div id="code-hint" class="hint"></div>
+
+        <label>Tipo de evento</label>
+        <select id="in-type">
+          <option value="ciclone">Ciclone</option>
+          <option value="cheia">Cheia / Inundação</option>
+          <option value="vento_forte">Vento forte</option>
+          <option value="incendio">Incêndio</option>
+          <option value="sismo">Sismo</option>
+          <option value="desconhecido">Não classificado</option>
+        </select>
+
+        <div class="row">
+          <div>
+            <label>Chuva (mm/24h)</label>
+            <input id="in-rain" type="number" value="80" min="0" max="400" />
+          </div>
+          <div>
+            <label>Vento (km/h)</label>
+            <input id="in-wind" type="number" value="110" min="0" max="250" />
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="btn-create">Registar incidente</button>
+      </div>
+
+      <div class="card">
+        <h2>Refinar posição <span class="tag">inteligência coletiva</span></h2>
+        <p class="muted small">Selecione um incidente à direita e envie códigos próximos de cidadãos para triangular a posição real.</p>
+        <label>Código próximo do cidadão</label>
+        <input id="in-report" list="codes" placeholder="ex.: 3200" autocomplete="off" />
+        <button class="btn" id="btn-report" disabled>Enviar relato</button>
+      </div>
+
+      <div class="card log-card">
+        <h2>Registo do sistema</h2>
+        <div id="syslog" class="syslog"></div>
+      </div>
+    </section>
+
+    <!-- Centro: mapa -->
+    <section class="map-wrap">
+      <div id="map"></div>
+      <div class="map-legend">
+        <span><i class="sw crit"></i> Crítico</span>
+        <span><i class="sw high"></i> Elevado</span>
+        <span><i class="sw mod"></i> Moderado</span>
+        <span><i class="sw low"></i> Baixo</span>
+      </div>
+      <div class="stats" id="stats"></div>
+    </section>
+
+    <!-- Coluna direita: incidentes + detalhe -->
+    <section class="panel right">
+      <div class="card">
+        <h2>Incidentes ativos <span class="counter" id="inc-count">0</span></h2>
+        <div id="inc-list" class="inc-list">
+          <p class="muted small">Sem incidentes. Corra a demo ou registe um evento.</p>
+        </div>
+      </div>
+
+      <div class="card detail-card" id="detail" hidden>
+        <div id="detail-body"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

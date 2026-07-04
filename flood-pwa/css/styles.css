@@ -1,0 +1,541 @@
+/* ==========================================================================
+   Alerta de Cheias — App do cidadão (SIGHI)
+   Tema "Liquid Glass" · leve, luminoso, mobile-first.
+   Cores de risco mantidas do design system (acessibilidade: cor + palavra).
+   ========================================================================== */
+
+:root {
+  /* Marca + ação */
+  --action: #0f6e4c;
+  --action-2: #16b98a;
+
+  /* Risco (valores do design system — não alterar) */
+  --risk-low: #2e9e44;
+  --risk-medium: #e6b800;
+  --risk-high: #e07b1f;
+  --risk-critical: #d32f2f;
+
+  /* Texto */
+  --text-primary: #0e2a22;
+  --text-secondary: #4d6a61;
+
+  /* Liquid glass */
+  --glass: rgba(255, 255, 255, 0.5);
+  --glass-strong: rgba(255, 255, 255, 0.7);
+  --glass-input: rgba(255, 255, 255, 0.55);
+  --glass-brd: rgba(255, 255, 255, 0.65);
+  --shadow-soft: 0 10px 30px rgba(6, 58, 44, 0.12);
+  --shadow-lift: 0 18px 44px rgba(6, 58, 44, 0.2);
+  --hl: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --blur: 16px;
+  --radius: 22px;
+  --radius-sm: 16px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  color: var(--text-primary);
+  font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  /* Fundo aurora suave e luminoso (fixo, custo zero de repaint). */
+  background:
+    radial-gradient(1100px 760px at 12% -12%, #c6f3e2 0%, transparent 55%),
+    radial-gradient(980px 680px at 104% 2%, #cfe6fb 0%, transparent 52%),
+    radial-gradient(880px 900px at 50% 118%, #d9f6d1 0%, transparent 55%),
+    linear-gradient(158deg, #eef8f4 0%, #e7f1f7 100%);
+  background-attachment: fixed;
+}
+
+/* Blob líquido que deriva lentamente — dá profundidade sem peso. */
+body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  top: 30%;
+  right: -18%;
+  width: 60vw;
+  height: 60vw;
+  max-width: 420px;
+  max-height: 420px;
+  border-radius: 45% 55% 52% 48%;
+  background: radial-gradient(closest-side, rgba(94, 234, 212, 0.45), transparent 72%);
+  filter: blur(30px);
+  pointer-events: none;
+  animation: drift 26s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-14vw, -8vh, 0) scale(1.15); }
+}
+
+#app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 10px 14px 40px;
+  min-height: 100vh;
+}
+
+/* ---- Superfície de vidro partilhada ---- */
+.app-header,
+#risk-card,
+.report-card,
+.alert-card,
+.shelter-card,
+#map,
+.demo-selector {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(1.6);
+  backdrop-filter: blur(var(--blur)) saturate(1.6);
+  border: 1px solid var(--glass-brd);
+  box-shadow: var(--shadow-soft), var(--hl);
+}
+
+/* Sem suporte a backdrop-filter: cai para vidro opaco (continua bonito). */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .app-header, #risk-card, .report-card, .alert-card, .shelter-card, .demo-selector {
+    background: var(--glass-strong);
+  }
+}
+
+/* ---- Cabeçalho (pílula de vidro fixa) ---- */
+.app-header {
+  position: sticky;
+  top: 8px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 16px;
+  border-radius: 999px;
+  margin-bottom: 20px;
+}
+
+.app-header .icon {
+  font-size: 22px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(94, 234, 212, 0.5), rgba(56, 189, 248, 0.35));
+  box-shadow: var(--hl);
+}
+
+.app-header h1 {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+/* ---- Secções ---- */
+section { margin-bottom: 22px; }
+
+section h2 {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  margin: 0 0 10px 6px;
+}
+
+.loading-text {
+  color: var(--text-secondary);
+  font-size: 15px;
+  padding: 6px 4px;
+}
+
+/* ---- Estado da rede SIGHI (cabeçalho) ---- */
+.sighi-status {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.sighi-status.online {
+  color: var(--action);
+  background: rgba(22, 185, 138, 0.16);
+  border-color: rgba(22, 185, 138, 0.35);
+}
+.sighi-status.offline {
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.45);
+  border-color: var(--glass-brd);
+}
+
+/* ==========================================================================
+   Cartão de risco (herói)
+   ========================================================================== */
+#risk-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  padding: 22px;
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+#risk-card.risk-baixo   { --rk: var(--risk-low); }
+#risk-card.risk-medio   { --rk: var(--risk-medium); }
+#risk-card.risk-alto    { --rk: var(--risk-high); }
+#risk-card.risk-critico { --rk: var(--risk-critical); }
+
+/* Lavagem de cor translúcida com o tom do risco. */
+#risk-card[class*="risk-"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(135% 130% at 112% -15%,
+    color-mix(in srgb, var(--rk) 42%, transparent), transparent 62%);
+}
+#risk-card[class*="risk-"] {
+  border-color: color-mix(in srgb, var(--rk) 40%, var(--glass-brd));
+  box-shadow: var(--shadow-soft), var(--hl),
+    0 12px 34px color-mix(in srgb, var(--rk) 22%, transparent);
+}
+
+.risk-zona,
+.risk-label,
+.risk-live,
+.risk-score { position: relative; z-index: 1; }
+
+.risk-zona {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.risk-label {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.risk-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--rk, var(--risk-medium));
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--rk, var(--risk-medium)) 22%, transparent),
+    0 4px 12px color-mix(in srgb, var(--rk, var(--risk-medium)) 45%, transparent);
+}
+.risk-dot.risk-baixo   { background: var(--risk-low); }
+.risk-dot.risk-medio   { background: var(--risk-medium); }
+.risk-dot.risk-alto    { background: var(--risk-high); }
+.risk-dot.risk-critico { background: var(--risk-critical); }
+
+.risk-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--action);
+  margin-top: 12px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(22, 185, 138, 0.14);
+}
+.risk-live::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--action-2);
+  box-shadow: 0 0 0 0 rgba(22, 185, 138, 0.6);
+  animation: sighi-pulse 1.7s infinite;
+}
+@keyframes sighi-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(22, 185, 138, 0.55); }
+  70%  { box-shadow: 0 0 0 8px rgba(22, 185, 138, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(22, 185, 138, 0); }
+}
+.risk-score {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 8px;
+}
+
+/* ==========================================================================
+   Reportar ocorrência
+   ========================================================================== */
+.report-card {
+  border-radius: var(--radius);
+  padding: 18px;
+}
+
+.report-zone {
+  font-size: 15px;
+  font-weight: 700;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: rgba(22, 185, 138, 0.12);
+  border: 1px solid rgba(22, 185, 138, 0.22);
+}
+
+.report-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin: 14px 0 7px 2px;
+}
+
+.report-card select,
+.report-card input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  font-size: 16px;
+  font-family: inherit;
+  color: var(--text-primary);
+  background: var(--glass-input);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--glass-brd);
+  border-radius: 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.report-card select:focus,
+.report-card input:focus {
+  border-color: var(--action-2);
+  box-shadow: 0 0 0 4px rgba(22, 185, 138, 0.16);
+}
+.report-card input::placeholder { color: color-mix(in srgb, var(--text-secondary) 65%, transparent); }
+
+.report-btn {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 18px;
+  border: none;
+  border-radius: 16px;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--action-2), var(--action));
+  box-shadow: 0 12px 26px rgba(15, 110, 76, 0.32), var(--hl);
+  transition: transform 0.12s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+.report-btn:not(:disabled):active {
+  transform: translateY(1px) scale(0.99);
+  box-shadow: 0 8px 18px rgba(15, 110, 76, 0.3), var(--hl);
+}
+.report-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.report-result {
+  font-size: 14px;
+  line-height: 1.5;
+  margin-top: 14px;
+}
+.report-result.ok  { color: var(--action); }
+.report-result.err { color: var(--risk-critical); }
+
+/* ==========================================================================
+   Alertas ativos
+   ========================================================================== */
+.alerts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.alert-card {
+  position: relative;
+  border-radius: var(--radius-sm);
+  padding: 14px 16px 14px 20px;
+  overflow: hidden;
+}
+/* Barra de acento colorida à esquerda. */
+.alert-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: var(--ak, var(--risk-medium));
+}
+.alert-card.risk-baixo   { --ak: var(--risk-low); }
+.alert-card.risk-medio   { --ak: var(--risk-medium); }
+.alert-card.risk-alto    { --ak: var(--risk-high); }
+.alert-card.risk-critico { --ak: var(--risk-critical); }
+
+.alert-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.alert-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.alert-badge {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: #fff;
+  background: var(--ak, var(--risk-medium));
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--ak, var(--risk-medium)) 40%, transparent);
+}
+.alert-badge.risk-medio { color: #3a2e00; }
+
+.alert-meta {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 5px;
+}
+.alert-status {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--action);
+  margin-top: 5px;
+}
+
+/* ==========================================================================
+   Abrigos
+   ========================================================================== */
+.shelter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.shelter-card {
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  min-height: 44px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.shelter-card:active { transform: scale(0.99); }
+.shelter-card.selected {
+  border-color: color-mix(in srgb, var(--action-2) 60%, var(--glass-brd));
+  box-shadow: var(--shadow-soft), var(--hl), 0 0 0 3px rgba(22, 185, 138, 0.28);
+}
+
+.shelter-main { display: flex; flex-direction: column; gap: 4px; }
+.shelter-name { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+.shelter-meta { font-size: 13px; color: var(--text-secondary); }
+.shelter-distance {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--action);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Mapa
+   ========================================================================== */
+#map {
+  width: 100%;
+  height: 300px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  padding: 0;
+}
+.leaflet-container { background: #dfeef5 !important; font: inherit; }
+/* Popups de vidro. */
+.leaflet-popup-content-wrapper {
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--text-primary);
+  border-radius: 14px;
+  box-shadow: var(--shadow-soft);
+}
+.leaflet-popup-tip { background: var(--glass-strong); }
+
+.map-hint {
+  font-size: 13px;
+  color: var(--text-secondary);
+  padding: 10px 6px 0;
+}
+
+/* ==========================================================================
+   Seletor de demonstração
+   ========================================================================== */
+.demo-selector {
+  margin-top: 26px;
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+}
+.demo-selector summary {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  list-style: none;
+}
+.demo-selector summary::-webkit-details-marker { display: none; }
+.demo-selector select {
+  margin-top: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-brd);
+  background: var(--glass-input);
+  font-size: 15px;
+  font-family: inherit;
+  color: var(--text-primary);
+}
+
+/* ---- Entrada suave ---- */
+#app > section, .app-header { animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+#risk-section    { animation-delay: 0.04s; }
+#report-section  { animation-delay: 0.08s; }
+#alerts-section  { animation-delay: 0.12s; }
+#shelters-section{ animation-delay: 0.16s; }
+#map-section     { animation-delay: 0.2s; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- Acessibilidade: respeita quem prefere menos movimento ---- */
+@media (prefers-reduced-motion: reduce) {
+  body::after,
+  .risk-live::before,
+  #app > section,
+  .app-header { animation: none; }
+}
+
+/* ---- Ecrãs maiores ---- */
+@media (min-width: 480px) {
+  #app { padding-top: 18px; }
+}

@@ -1,0 +1,12 @@
+[
+  { "id": 1, "nome": "Escola Primária do Búzi", "lat": -19.8333, "lng": 34.9500, "tipo": "escola", "capacidade": 250 },
+  { "id": 2, "nome": "Igreja Metodista Unida do Búzi", "lat": -19.8290, "lng": 34.9440, "tipo": "igreja", "capacidade": 180 },
+  { "id": 3, "nome": "Centro Comunitário Nhamatanda", "lat": -19.8180, "lng": 34.9610, "tipo": "centro_comunitario", "capacidade": 320 },
+  { "id": 4, "nome": "Escola Secundária de Grudja", "lat": -19.8455, "lng": 34.9370, "tipo": "escola", "capacidade": 400 },
+  { "id": 5, "nome": "Igreja Católica de Nova Sofala", "lat": -19.8410, "lng": 34.9700, "tipo": "igreja", "capacidade": 150 },
+  { "id": 6, "nome": "Centro Comunitário Estaquinha", "lat": -19.8050, "lng": 34.9330, "tipo": "centro_comunitario", "capacidade": 280 },
+  { "id": 7, "nome": "Escola Primária de Vila Nova", "lat": -19.8560, "lng": 34.9560, "tipo": "escola", "capacidade": 210 },
+  { "id": 8, "nome": "Igreja Assembleia de Deus do Búzi", "lat": -19.8220, "lng": 34.9550, "tipo": "igreja", "capacidade": 160 },
+  { "id": 9, "nome": "Centro Comunitário Chinamacondo", "lat": -19.8380, "lng": 34.9800, "tipo": "centro_comunitario", "capacidade": 300 },
+  { "id": 10, "nome": "Escola Primária de Bândua", "lat": -19.8120, "lng": 34.9450, "tipo": "escola", "capacidade": 190 }
+]

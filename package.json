@@ -1,0 +1,26 @@
+{
+  "name": "geo-sentinela",
+  "version": "1.0.0",
+  "description": "Sistema de Identificacao Geografica Hibrida Inteligente (SIGHI) — mapeamento de risco e resposta a emergencias baseado em codigos geograficos, dados em tempo real e inteligencia coletiva.",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "demo": "AUTO_DEMO=1 node server/index.js"
+  },
+  "keywords": [
+    "geolocalizacao",
+    "emergencia",
+    "hackathon",
+    "mocambique",
+    "protecao-civil",
+    "risco"
+  ],
+  "author": "Equipa Deep Mind",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  }
+}
